@@ -18,13 +18,28 @@ import type {
   UserRegistration,
 } from "../types"
 
+import {
+  createOnboarding,
+  getOnboarding,
+  OnboardingNotFoundError,
+} from "../../onboarding/api"
+
+import type {
+  OnboardingPreferences,
+  OnboardingResponse,
+} from "../../onboarding/types"
+
 interface AuthContextType {
   user: User | null
   token: string | null
+  onboarding: OnboardingResponse | null
   isAuthenticated: boolean
   isLoading: boolean
   register: (data: UserRegistration) => Promise<User>
   login: (data: UserLogin) => Promise<void>
+  completeOnboarding: (
+    preferences: OnboardingPreferences
+  ) => Promise<void>
   logout: () => void
 }
 
@@ -37,6 +52,8 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null)
   const [token, setToken] = useState<string | null>(null)
+  const [onboarding, setOnboarding] =
+    useState<OnboardingResponse | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
   async function register(data: UserRegistration): Promise<User> {
@@ -48,12 +65,42 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     try {
       const tokenResponse = await loginUser(data)
-      const authenticatedUser = await getCurrentUser(
-        tokenResponse.access_token
-      )
+      const accessToken = tokenResponse.access_token
 
-      setToken(tokenResponse.access_token)
+      const authenticatedUser = await getCurrentUser(accessToken)
+
+      let onboardingData: OnboardingResponse | null
+
+      try {
+        onboardingData = await getOnboarding(accessToken)
+      } catch (error) {
+        if (error instanceof OnboardingNotFoundError) {
+          onboardingData = null
+        } else {
+          throw error
+        }
+      }
+
+      setToken(accessToken)
       setUser(authenticatedUser)
+      setOnboarding(onboardingData)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  async function completeOnboarding(
+    preferences: OnboardingPreferences
+  ): Promise<void> {
+    if (!token) {
+      throw new Error("You must be signed in to complete onboarding.")
+    }
+
+    setIsLoading(true)
+
+    try {
+      const onboardingData = await createOnboarding(token, preferences)
+      setOnboarding(onboardingData)
     } finally {
       setIsLoading(false)
     }
@@ -62,6 +109,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   function logout() {
     setUser(null)
     setToken(null)
+    setOnboarding(null)
   }
 
   return (
@@ -69,10 +117,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
       value={{
         user,
         token,
+        onboarding,
         isAuthenticated: Boolean(user && token),
         isLoading,
         register,
         login,
+        completeOnboarding,
         logout,
       }}
     >
@@ -80,6 +130,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     </AuthContext.Provider>
   )
 }
+
 // eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext)

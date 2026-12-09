@@ -16,41 +16,46 @@ export default function AuthPage() {
   const [success, setSuccess] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+ 
+async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  event.preventDefault()
 
-    setError(null)
-    setSuccess(null)
-    setSubmitting(true)
+  setError(null)
+  setSuccess(null)
+  setSubmitting(true)
 
-    try {
-      if (mode === "register") {
-        await register({
-          first_name: firstName.trim(),
-          last_name: lastName.trim() || undefined,
-          email: email.trim(),
-          password,
-        })
-
-        setMode("login")
-        setPassword("")
-        setSuccess("Your account has been created. You can now sign in.")
-      } else {
-        await login({
-          email: email.trim(),
-          password,
-        })
+  try {
+    if (mode === "register") {
+      const credentials = {
+        email: email.trim(),
+        password,
       }
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong. Please try again."
-      )
-    } finally {
-      setSubmitting(false)
+
+      await register({
+        first_name: firstName.trim(),
+        last_name: lastName.trim() || undefined,
+        ...credentials,
+      })
+
+      // Registration succeeded. Authenticate the new account.
+      setMode("login")
+      await login(credentials)
+    } else {
+      await login({
+        email: email.trim(),
+        password,
+      })
     }
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Something went wrong. Please try again."
+    )
+  } finally {
+    setSubmitting(false)
   }
+}
 
   function switchMode(nextMode: AuthMode) {
     setMode(nextMode)
