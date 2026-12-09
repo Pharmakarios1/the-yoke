@@ -1,13 +1,19 @@
-
 from fastapi import FastAPI
 
 from app.core.config import settings
+from app.modules.auth.router import router as auth_router
 
 
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description="A Christian youth spiritual-growth platform.",
+)
+
+
+app.include_router(
+    auth_router,
+    prefix="/v1",
 )
 
 
