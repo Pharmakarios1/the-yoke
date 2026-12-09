@@ -9,6 +9,14 @@ from app.core.database import Base
 
 from app.modules.users.models import User
 
+from app.modules.onboarding.models import Onboarding
+
+
+
+# --------------------------------------------------------
+# Code from here
+# --------------------------------------------------------
+
 config = context.config
 
 if config.config_file_name is not None:

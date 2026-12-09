@@ -1,7 +1,13 @@
 from fastapi import FastAPI
 
 from app.core.config import settings
+
+
+# --------------------------------------------------------------
+# ROUTES IMPORTS
+# ----------------------------------------------------------------
 from app.modules.auth.router import router as auth_router
+from app.modules.onboarding.router import router as onboarding_router
 
 
 app = FastAPI(
@@ -16,6 +22,10 @@ app.include_router(
     prefix="/v1",
 )
 
+app.include_router(
+    onboarding_router,
+    prefix="/v1",
+)
 
 @app.get("/")
 async def root():
