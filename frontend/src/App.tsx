@@ -1,11 +1,23 @@
 
+import { useState } from "react"
+
 import { useAuth } from "./modules/auth/context/AuthContext"
 import AuthPage from "./modules/auth/components/AuthPage"
 import Dashboard from "./modules/auth/components/Dashboard"
 import OnboardingPage from "./modules/onboarding/components/OnboardingPage"
+import DailyWordPage from "./modules/devotionals/components/DailyWordPage"
+import DevotionalDetailPage from "./modules/devotionals/components/DevotionalDetailPage"
+
+type AppView = "dashboard" | "daily-word"
 
 function App() {
   const { isAuthenticated, onboarding, isLoading } = useAuth()
+
+  const [currentView, setCurrentView] =
+    useState<AppView>("dashboard")
+
+  const [selectedDevotionalSlug, setSelectedDevotionalSlug] =
+    useState<string | null>(null)
 
   if (isLoading) {
     return (
@@ -30,7 +42,28 @@ function App() {
     return <OnboardingPage />
   }
 
-  return <Dashboard />
+  if (selectedDevotionalSlug) {
+    return (
+      <DevotionalDetailPage
+        slug={selectedDevotionalSlug}
+        onBack={() => setSelectedDevotionalSlug(null)}
+      />
+    )
+  }
+
+  if (currentView === "daily-word") {
+    return (
+      <DailyWordPage
+        onOpenDevotional={setSelectedDevotionalSlug}
+      />
+    )
+  }
+
+  return (
+    <Dashboard
+      onOpenDailyWord={() => setCurrentView("daily-word")}
+    />
+  )
 }
 
 export default App

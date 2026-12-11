@@ -1,7 +1,13 @@
 
 import { useAuth } from "../context/AuthContext"
 
-export default function Dashboard() {
+interface DashboardProps {
+  onOpenDailyWord: () => void
+}
+
+export default function Dashboard({
+  onOpenDailyWord,
+}: DashboardProps) {
   const { user, logout } = useAuth()
 
   return (
@@ -35,8 +41,16 @@ export default function Dashboard() {
 
         <button
           type="button"
+          onClick={onOpenDailyWord}
+          className="mt-10 w-full rounded-lg bg-yoke-gold px-6 py-4 text-sm font-bold text-yoke-navy transition hover:bg-yoke-gold/90"
+        >
+          Open Daily Word
+        </button>
+
+        <button
+          type="button"
           onClick={logout}
-          className="mt-10 rounded-lg border border-yoke-gold px-6 py-3 text-sm font-semibold text-yoke-gold transition hover:bg-yoke-gold hover:text-yoke-navy"
+          className="mt-4 rounded-lg border border-yoke-gold px-6 py-3 text-sm font-semibold text-yoke-gold transition hover:bg-yoke-gold hover:text-yoke-navy"
         >
           Sign out
         </button>
