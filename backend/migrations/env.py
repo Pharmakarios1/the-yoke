@@ -6,10 +6,10 @@ from sqlalchemy import create_engine
 
 from app.core.config import settings
 from app.core.database import Base
-
+# ------------------------------------------------------------------------
 from app.modules.users.models import User
-
 from app.modules.onboarding.models import Onboarding
+from app.modules.devotionals.models import Devotional, DevotionalScripture
 
 
 

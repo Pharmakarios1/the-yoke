@@ -10,6 +10,12 @@ from app.core.database import Base
 from app.core.dependencies import get_database_session
 from app.main import app
 from app.modules.users.models import User  # noqa: F401
+from app.modules.onboarding.models import Onboarding  # noqa: F401
+
+from app.modules.devotionals.models import (  # noqa: F401
+    Devotional,
+    DevotionalScripture,
+)
 
 
 @pytest.fixture(scope="session")
