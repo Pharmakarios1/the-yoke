@@ -7,8 +7,10 @@ import Dashboard from "./modules/auth/components/Dashboard"
 import OnboardingPage from "./modules/onboarding/components/OnboardingPage"
 import DailyWordPage from "./modules/devotionals/components/DailyWordPage"
 import DevotionalDetailPage from "./modules/devotionals/components/DevotionalDetailPage"
+import LandingPage from "./modules/landing/components/LandingPage"
 
 type AppView = "dashboard" | "daily-word"
+type AuthMode = "login" | "register"
 
 function App() {
   const { isAuthenticated, onboarding, isLoading } = useAuth()
@@ -18,6 +20,9 @@ function App() {
 
   const [selectedDevotionalSlug, setSelectedDevotionalSlug] =
     useState<string | null>(null)
+
+  const [showAuth, setShowAuth] = useState(false)
+  const [authMode, setAuthMode] = useState<AuthMode>("login")
 
   if (isLoading) {
     return (
@@ -35,7 +40,27 @@ function App() {
   }
 
   if (!isAuthenticated) {
-    return <AuthPage />
+    if (!showAuth) {
+      return (
+        <LandingPage
+          onSignIn={() => {
+            setAuthMode("login")
+            setShowAuth(true)
+          }}
+          onGetStarted={() => {
+            setAuthMode("register")
+            setShowAuth(true)
+          }}
+        />
+      )
+    }
+
+    return (
+      <AuthPage
+        initialMode={authMode}
+        onBackToLanding={() => setShowAuth(false)}
+      />
+    )
   }
 
   if (!onboarding) {
